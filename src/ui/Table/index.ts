@@ -8,3 +8,10 @@ export { default as useTableContext } from "./useTableContext";
 export { default as ToggleFilter } from "./ToggleFilter";
 export { default as ColumnSelector } from "./ColumnSelector";
 export type { ColumnSelectorProps } from "./ColumnSelector";
+export {
+  type Order,
+  type Fields,
+  type HeadCell,
+  type SelectedColumnsProps,
+  FieldType,
+} from "./types";

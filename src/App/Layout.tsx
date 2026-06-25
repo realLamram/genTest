@@ -7,7 +7,6 @@ export default function Layout(): ReactElement {
   return (
     <Box sx={{ display: "flex", flexDirection: "column" }}>
       <Topbar />
-
       <Container maxWidth="xl">
         <Outlet />
       </Container>

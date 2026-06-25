@@ -1,15 +1,14 @@
+import { useCallback } from "react";
 import dayjs from "dayjs";
+import type { FormatDateOptions } from "react-intl";
 
-export type FormatDateOptions = {
-  format?: string;
-};
-
-export default function useDates(): (
-  date?: Date | string | null,
-  options?: FormatDateOptions,
-) => string | null {
-  return (date, options = {}) => {
-    const { format = "L" } = options;
-    return date ? dayjs(date).locale("en-gb").format(format) : null;
-  };
+export default function useDates() {
+  return useCallback(
+    (date: Date | string | null = null, options: FormatDateOptions = {}) => {
+      const { format = "L" } = options;
+      if (!date) return null;
+      return dayjs(date).locale("cs").format(format); // Použijte 'cs' nebo dle potřeby
+    },
+    [],
+  );
 }

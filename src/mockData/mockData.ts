@@ -8,8 +8,7 @@ export interface Event {
   status: "Pending" | "Completed" | "Cancelled";
 }
 
-// Funkce pro generování dat
-export const generateMockData = (count: number): Event[] => {
+const generateMockData = (count: number): Event[] => {
   return Array.from({ length: count }, () => ({
     id: faker.string.uuid(),
     title: faker.lorem.sentence({ min: 2, max: 4 }),
@@ -21,5 +20,4 @@ export const generateMockData = (count: number): Event[] => {
   }));
 };
 
-// Vygenerujeme 200 záznamů (splňuje požadavek 100-500)
-export const mockData: Event[] = generateMockData(200);
+export const mockData: Event[] = generateMockData(300);
