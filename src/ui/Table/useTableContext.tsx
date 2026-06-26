@@ -1,7 +1,7 @@
 import { useContext } from "react";
-import TableContext from "./Context";
+import TableContext, { type TableContextType } from "./Context";
 
-export default function useTableContext<Data>() {
+export default function useTableContext<T>() {
   const context = useContext(TableContext);
-  return context;
+  return context as TableContextType<T>;
 }

@@ -30,13 +30,8 @@ export const EventFields = (
     ? allFields
     : allFields.filter((field) => {
         const key = field.cell as keyof Event;
-        const column = selectedColumns?.[key as keyof typeof selectedColumns];
-        return (
-          column &&
-          typeof column === "object" &&
-          "visibility" in column &&
-          column.visibility !== false
-        );
+        const column = selectedColumns?.[key];
+        return column?.visibility !== false;
       });
 
   return result;
@@ -54,18 +49,13 @@ export const EventHeadCells = (
       label: "Status",
     },
   ];
-  return allHeadCells.filter((cell) => {
-    const visibility =
-      selectedColumns?.[cell.id as keyof typeof selectedColumns] &&
-      "visibility" in selectedColumns[cell.id as keyof typeof selectedColumns]
-        ? (
-            selectedColumns[
-              cell.id as keyof typeof selectedColumns
-            ] as unknown as {
-              visibility: boolean;
-            }
-          ).visibility
-        : undefined;
-    return visibility !== false;
-  });
+  return allHeadCells
+    .map((cell) => {
+      const column = selectedColumns?.[String(cell.id)];
+      return {
+        ...cell,
+        label: column?.label?.trim() || cell.label,
+      };
+    })
+    .filter((cell) => selectedColumns?.[String(cell.id)]?.visibility !== false);
 };

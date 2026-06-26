@@ -4,15 +4,16 @@ import {
   FormControlLabel,
   Popover,
   Stack,
+  TextField,
   Typography,
 } from "@mui/material";
 import React, { type ReactElement, useEffect, useState } from "react";
 import { useBreakPoints } from "../../hooks";
 
 import { Button } from "../Button";
-import type { HeadCell, SelectedColumnsProps } from "./types";
+import type { ColumnConfig, HeadCell, SelectedColumnsProps } from "./types";
 
-type VisibilityConfig = { visibility: boolean };
+type ColumnSelectorConfig = Required<ColumnConfig>;
 
 export type ColumnSelectorProps<T> = {
   headCells: HeadCell<T>[];
@@ -27,20 +28,23 @@ export default function ColumnSelector<T>(
   const { downMD } = useBreakPoints();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [columnsVisibility, setColumnsVisibility] = useState<
-    Record<keyof T, VisibilityConfig>
-  >({} as Record<keyof T, VisibilityConfig>);
+    Record<keyof T, ColumnSelectorConfig>
+  >({} as Record<keyof T, ColumnSelectorConfig>);
 
   useEffect(() => {
     const initialState = headCells.reduce(
       (acc, cell) => {
         const key = cell.id as keyof T;
         const visibility =
-          (selectedColumns as Partial<Record<keyof T, VisibilityConfig>>)?.[key]
+          (selectedColumns as Partial<Record<keyof T, ColumnConfig>>)?.[key]
             ?.visibility ?? true;
-        acc[key] = { visibility };
+        const label =
+          (selectedColumns as Partial<Record<keyof T, ColumnConfig>>)?.[key]
+            ?.label ?? cell.label;
+        acc[key] = { visibility, label };
         return acc;
       },
-      {} as Record<keyof T, VisibilityConfig>,
+      {} as Record<keyof T, ColumnSelectorConfig>,
     );
 
     setColumnsVisibility(initialState);
@@ -57,7 +61,22 @@ export default function ColumnSelector<T>(
   const handleToggle = (column: keyof T) => {
     const newState = {
       ...columnsVisibility,
-      [column]: { visibility: !columnsVisibility[column]?.visibility },
+      [column]: {
+        ...columnsVisibility[column],
+        visibility: !columnsVisibility[column]?.visibility,
+      },
+    };
+    setColumnsVisibility(newState);
+    onChange(newState as unknown as SelectedColumnsProps);
+  };
+
+  const handleLabelChange = (column: keyof T, label: string) => {
+    const newState = {
+      ...columnsVisibility,
+      [column]: {
+        ...columnsVisibility[column],
+        label,
+      },
     };
     setColumnsVisibility(newState);
     onChange(newState as unknown as SelectedColumnsProps);
@@ -66,9 +85,16 @@ export default function ColumnSelector<T>(
   const open = Boolean(anchorEl);
   const id = open ? "column-selector-popover" : undefined;
 
-  const showBadge = Object.values(columnsVisibility).some(
-    (visibility) => !(visibility as VisibilityConfig).visibility,
-  );
+  const showBadge = Object.entries(columnsVisibility).some(([column, config]) => {
+    const currentColumn = config as ColumnSelectorConfig;
+    const defaultColumn = headCells.find(
+      (headCell) => String(headCell.id) === column,
+    );
+    return (
+      !currentColumn.visibility ||
+      currentColumn.label !== defaultColumn?.label
+    );
+  });
 
   return (
     <div>
@@ -100,21 +126,37 @@ export default function ColumnSelector<T>(
         onClose={handleClose}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
       >
-        <Stack direction="column" sx={{ p: 2 }}>
+        <Stack direction="column" spacing={1} sx={{ p: 2, width: 280 }}>
           <Typography variant="subtitle1">{"Select Columns"}</Typography>
           {headCells.map((column) => {
             const key = column.id as keyof T;
             return (
-              <FormControlLabel
+              <Stack
                 key={String(column.id)}
-                control={
-                  <Checkbox
-                    checked={columnsVisibility[key]?.visibility ?? true}
-                    onChange={() => handleToggle(key)}
-                  />
-                }
-                label={column.label}
-              />
+                direction="row"
+                spacing={1}
+                sx={{ alignItems: "center" }}
+              >
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={columnsVisibility[key]?.visibility ?? true}
+                      onChange={() => handleToggle(key)}
+                    />
+                  }
+                  label=""
+                  sx={{ mr: 0 }}
+                />
+                <TextField
+                  label={column.label}
+                  size="small"
+                  value={columnsVisibility[key]?.label ?? column.label}
+                  onChange={(event) =>
+                    handleLabelChange(key, event.target.value)
+                  }
+                  fullWidth
+                />
+              </Stack>
             );
           })}
         </Stack>

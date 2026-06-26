@@ -1,5 +1,6 @@
 import React, { type ReactElement, useEffect, useState } from "react";
 import DataContext from "./DataContext";
+import { type Data } from "../Table/types";
 // import { Data, useData } from "./utils";
 // import { ComponentParams } from "../Component";
 

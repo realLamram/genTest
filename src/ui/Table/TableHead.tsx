@@ -31,13 +31,23 @@ export default function TableHead<T>() {
     };
 
   return (
-    <MuiTableHead>
+    <MuiTableHead
+      sx={{
+        backgroundColor: "grey.100",
+        borderBottom: "2px solid",
+        borderColor: "divider",
+      }}
+    >
       <TableRow>
         {headCells.map((headCell) => (
           <TableCell
             key={headCell.label}
             align={headCell.numeric ? "right" : "left"}
-            {...{ sx: headCell.sx }}
+            sx={{
+              fontWeight: 700,
+              color: "text.primary",
+              ...headCell.sx,
+            }}
           >
             {headCell?.sortable === false || noSorting ? (
               headCell.label
@@ -46,6 +56,15 @@ export default function TableHead<T>() {
                 active={orderBy === headCell.id}
                 direction={orderBy === headCell.id ? order : "asc"}
                 onClick={createSortHandler(headCell.id as keyof T)}
+                sx={{
+                  fontWeight: 700,
+                  "& .MuiTableSortLabel-icon": {
+                    color: "text.secondary",
+                  },
+                  "&.Mui-active": {
+                    color: "text.primary",
+                  },
+                }}
               >
                 {headCell.label}
 

@@ -1,7 +1,7 @@
 import { useContext } from "react";
-import DataContext from "./DataContext";
+import DataContext, { type DataContextType } from "./DataContext";
 
 export default function useDataProvider<T>() {
   const context = useContext(DataContext);
-  return context;
+  return context as DataContextType<T>;
 }

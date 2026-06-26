@@ -5,7 +5,6 @@ import { EventTable } from "./Table";
 export default function EventView(): ReactElement {
   return (
     <>
-      <Box sx={{ mt: "30px" }}>EventView</Box>
       <EventTable />
     </>
   );

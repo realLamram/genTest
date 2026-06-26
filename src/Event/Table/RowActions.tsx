@@ -17,11 +17,7 @@ export default function RowActions<T>(): ReactElement {
         </IconButton>
       </Tooltip>
       <Tooltip title="Detail" placement="top">
-        <IconButton
-          size="small"
-          component={Link}
-          to={`${data?.companyId ?? ""}`}
-        >
+        <IconButton size="small" component={Link} to={`${data ?? ""}`}>
           <KeyboardDoubleArrowRightIcon fontSize="small" />
         </IconButton>
       </Tooltip>

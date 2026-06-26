@@ -1,5 +1,4 @@
 import { type SxProps } from "@mui/material";
-import type { Event } from "../../mockData/mockData";
 
 export type Data = {
   [x: string]: any;
@@ -54,6 +53,9 @@ export type Field<T> = {
 };
 export type Fields<T> = Field<T>[];
 
-export type SelectedColumnsProps = {
-  event: Partial<Record<keyof Event, { visibility: boolean }>>;
-} | null;
+export type ColumnConfig = {
+  visibility?: boolean;
+  label?: string;
+};
+
+export type SelectedColumnsProps = Record<string, ColumnConfig> | null;
