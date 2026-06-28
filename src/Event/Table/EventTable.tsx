@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useLocation } from "react-router-dom";
 import { useBreakPoints, useUrlParams } from "../../hooks";
-import { type Event, mockData } from "../../mockData";
+import { type Event } from "../../mockData";
 import {
   ColumnSelector,
   type Order,
@@ -17,6 +17,7 @@ import {
   Table,
   TableProvider,
 } from "../../ui";
+import { useEventContext } from "../Context";
 import { EventFields, EventHeadCells } from "./Fields";
 import Filters, { defaultFilter, type EventFilter } from "./Filters";
 
@@ -45,6 +46,8 @@ const getFilterParams = (filter: EventFilter): Record<string, string> => ({
 });
 
 export default function EventTable(): ReactElement {
+  const { events: data } = useEventContext();
+
   const { getParam, setParams, resetParams } = useUrlParams();
   const [order, setOrder] = useState<Order>("desc");
   const [orderBy, setOrderBy] = useState<keyof Event>("date");
@@ -54,8 +57,6 @@ export default function EventTable(): ReactElement {
   const [filter, setFilter] = useState<EventFilter>(defaultFilter);
 
   const [page, setPage] = useState<number>(1);
-
-  const data = mockData;
 
   const location = useLocation();
   const { downSM } = useBreakPoints();
