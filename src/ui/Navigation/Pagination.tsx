@@ -12,18 +12,19 @@ export type PaginationProps = MuiPaginationProps & {
   page: number;
   onChange: (event: ChangeEvent<unknown>, value: number) => void;
   fetching?: boolean;
+  pageSize?: number;
 };
 
 export default function Pagination(
   props: PaginationProps,
 ): ReactElement | null {
-  const { count, page, onChange, fetching, ...other } = props;
+  const { count, page, onChange, fetching, pageSize = 10, ...other } = props;
   const { downLG } = useBreakPoints();
-  if (!fetching && count > 10) {
+  if (!fetching && count > pageSize) {
     return (
       <Stack direction="row" sx={{ alignItems: "end" }}>
         <MuiPagination
-          count={count ? Math.ceil(count / 10) : 0}
+          count={count ? Math.ceil(count / pageSize) : 0}
           size={"small"}
           page={page}
           onChange={onChange}

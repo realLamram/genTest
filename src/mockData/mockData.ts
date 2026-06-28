@@ -6,6 +6,7 @@ export interface Event {
   date: string;
   category: "Meeting" | "Deadline" | "Task";
   status: "Pending" | "Completed" | "Cancelled";
+  description?: string;
 }
 
 const generateMockData = (count: number): Event[] => {

@@ -1,56 +1,88 @@
-import CircleIcon from "@mui/icons-material/Circle";
-import { Box, Chip, Paper, Typography } from "@mui/material";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useEventContext, type AppEvent } from "../../Event/Context";
-
-function groupByDay(events: AppEvent[]): [string, AppEvent[]][] {
-  const sorted = [...events].sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-  );
-  const map = new Map<string, AppEvent[]>();
-  for (const ev of sorted) {
-    const day = ev.date.slice(0, 10);
-    if (!map.has(day)) map.set(day, []);
-    map.get(day)!.push(ev);
-  }
-  return Array.from(map.entries());
-}
-
-function formatDay(dateStr: string): string {
-  return new Date(dateStr + "T00:00:00").toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
-function formatTime(dateStr: string): string {
-  return new Date(dateStr).toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+import { Box, Typography } from "@mui/material";
+import {
+  type ChangeEvent,
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useEventContext } from "../../Event";
+import { Pagination } from "../Navigation";
+import { DAYS_PER_PAGE } from "./constants";
+import TimelineDayGroup from "./TimelineDayGroup";
+import TimelineHeader from "./TimelineHeader";
+import { type PendingFocus, type TimelineFocus } from "./types";
+import { formatDay, formatShortDay, formatTime, groupByDay } from "./utils";
 
 export default function Timeline() {
   const { events } = useEventContext();
-  const groups = groupByDay(events);
+  const groups = useMemo(() => groupByDay(events), [events]);
 
-  const [focused, setFocused] = useState<[number, number] | null>(null);
+  const [page, setPage] = useState(1);
+  const [focused, setFocused] = useState<TimelineFocus>(null);
   const [announcement, setAnnouncement] = useState("");
 
   const itemRefs = useRef<(HTMLDivElement | null)[][]>([]);
+  const pendingFocus = useRef<PendingFocus | null>(null);
+
+  const pageCount = Math.max(1, Math.ceil(groups.length / DAYS_PER_PAGE));
+  const currentPage = Math.min(page, pageCount);
+  const visibleGroups = useMemo(() => {
+    const start = (currentPage - 1) * DAYS_PER_PAGE;
+    return groups.slice(start, start + DAYS_PER_PAGE);
+  }, [currentPage, groups]);
+  const visibleEventsCount = visibleGroups.reduce(
+    (total, [, items]) => total + items.length,
+    0,
+  );
+  const rangeLabel =
+    visibleGroups.length > 0
+      ? `${formatShortDay(visibleGroups[0][0])} - ${formatShortDay(
+          visibleGroups[visibleGroups.length - 1][0],
+        )}`
+      : "No dates";
 
   useEffect(() => {
-    itemRefs.current = groups.map((_, gi) => itemRefs.current[gi] ?? []);
-  }, [groups.length]);
+    itemRefs.current = visibleGroups.map((_, gi) => itemRefs.current[gi] ?? []);
+  }, [visibleGroups]);
+
+  useEffect(() => {
+    if (!pendingFocus.current || visibleGroups.length === 0) return;
+
+    const groupIndex =
+      pendingFocus.current === "first-day" ? 0 : visibleGroups.length - 1;
+    pendingFocus.current = null;
+    itemRefs.current[groupIndex]?.[0]?.focus();
+  }, [currentPage, visibleGroups.length]);
 
   const announce = useCallback((text: string) => setAnnouncement(text), []);
 
+  const handleItemFocus = useCallback(
+    (gi: number, ii: number) => {
+      const [day, items] = visibleGroups[gi];
+
+      setFocused([gi, ii]);
+      announce(
+        `${formatDay(day)}, item ${ii + 1} of ${items.length}: ${items[ii].title} at ${formatTime(items[ii].date)}`,
+      );
+    },
+    [announce, visibleGroups],
+  );
+
+  const setItemRef = useCallback(
+    (gi: number, ii: number, element: HTMLDivElement | null) => {
+      if (!itemRefs.current[gi]) itemRefs.current[gi] = [];
+      itemRefs.current[gi][ii] = element;
+    },
+    [],
+  );
+
   const moveFocus = useCallback(
     (gi: number, ii: number) => {
-      if (gi < 0 || gi >= groups.length) return;
-      const [day, items] = groups[gi];
+      if (gi < 0 || gi >= visibleGroups.length) return;
+      const [day, items] = visibleGroups[gi];
       if (ii < 0 || ii >= items.length) return;
 
       setFocused([gi, ii]);
@@ -60,24 +92,32 @@ export default function Timeline() {
         `${formatDay(day)}, item ${ii + 1} of ${items.length}: ${items[ii].title} at ${formatTime(items[ii].date)}`,
       );
     },
-    [groups, announce],
+    [visibleGroups, announce],
   );
 
   const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent, gi: number, ii: number) => {
+    (e: KeyboardEvent<HTMLDivElement>, gi: number, ii: number) => {
       switch (e.key) {
         case "ArrowRight":
           e.preventDefault();
-          if (gi + 1 < groups.length) {
+          if (gi + 1 < visibleGroups.length) {
             moveFocus(gi + 1, 0);
-            announce(`Moved to group: ${formatDay(groups[gi + 1][0])}`);
+            announce(`Moved to group: ${formatDay(visibleGroups[gi + 1][0])}`);
+          } else if (currentPage < pageCount) {
+            pendingFocus.current = "first-day";
+            setFocused(null);
+            setPage(currentPage + 1);
           }
           break;
         case "ArrowLeft":
           e.preventDefault();
           if (gi - 1 >= 0) {
             moveFocus(gi - 1, 0);
-            announce(`Moved to group: ${formatDay(groups[gi - 1][0])}`);
+            announce(`Moved to group: ${formatDay(visibleGroups[gi - 1][0])}`);
+          } else if (currentPage > 1) {
+            pendingFocus.current = "last-day";
+            setFocused(null);
+            setPage(currentPage - 1);
           }
           break;
         case "ArrowDown":
@@ -90,8 +130,14 @@ export default function Timeline() {
           break;
       }
     },
-    [groups, moveFocus, announce],
+    [visibleGroups, moveFocus, announce, currentPage, pageCount],
   );
+
+  const handlePagination = (_: ChangeEvent<unknown>, value: number) => {
+    pendingFocus.current = null;
+    setPage(value);
+    setFocused(null);
+  };
 
   if (events.length === 0) {
     return (
@@ -110,8 +156,8 @@ export default function Timeline() {
   }
 
   return (
-    <Box sx={{ pb: 4 }}>
-      {/* Screen-reader live region — visually hidden, announced on focus change */}
+    <Box sx={{ pb: 1 }}>
+      {/* Screen-reader live region, visually hidden and announced on focus change */}
       <Box
         aria-live="polite"
         aria-atomic="true"
@@ -130,131 +176,48 @@ export default function Timeline() {
         {announcement}
       </Box>
 
+      <TimelineHeader
+        daysCount={visibleGroups.length}
+        eventsCount={visibleEventsCount}
+        rangeLabel={rangeLabel}
+      />
+
       <Box
         role="tree"
         aria-label="Event timeline"
-        sx={{ display: "flex", flexDirection: "column", gap: 4 }}
+        sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}
       >
-        {groups.map(([day, items], gi) => (
-          <Box key={day} role="group" aria-label={formatDay(day)}>
-            {/* Day header */}
-            <Box
-              aria-hidden="true"
-              sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}
-            >
-              <CircleIcon sx={{ fontSize: 10, color: "error.main" }} />
-              <Typography
-                variant="overline"
-                sx={{
-                  color: "error.main",
-                  fontWeight: 700,
-                  letterSpacing: "0.1em",
-                  lineHeight: 1,
-                }}
-              >
-                {formatDay(day)}
-              </Typography>
-            </Box>
-
-            {/* Events list */}
-            <Box
-              component="ul"
-              role="presentation"
-              sx={{
-                listStyle: "none",
-                m: 0,
-                p: 0,
-                pl: 2.5,
-                borderLeft: "2px solid",
-                borderColor: "divider",
-                display: "flex",
-                flexDirection: "column",
-                gap: 1,
-              }}
-            >
-              {items.map((ev, ii) => {
-                const isFocused =
-                  focused !== null && focused[0] === gi && focused[1] === ii;
-
-                const isTabStop =
-                  focused === null ? gi === 0 && ii === 0 : isFocused;
-
-                return (
-                  <Box
-                    component="li"
-                    key={ev.id}
-                    role="presentation"
-                    sx={{ m: 0, p: 0 }}
-                  >
-                    <div
-                      role="treeitem"
-                      tabIndex={isTabStop ? 0 : -1}
-                      aria-selected={isFocused}
-                      aria-label={`${ev.title}, ${formatTime(ev.date)}${ev.description ? ", " + ev.description : ""}`}
-                      ref={(el) => {
-                        if (!itemRefs.current[gi]) itemRefs.current[gi] = [];
-                        itemRefs.current[gi][ii] = el;
-                      }}
-                      onFocus={() => {
-                        setFocused([gi, ii]);
-                        announce(
-                          `${formatDay(day)}, item ${ii + 1} of ${items.length}: ${ev.title} at ${formatTime(ev.date)}`,
-                        );
-                      }}
-                      onKeyDown={(e) => handleKeyDown(e, gi, ii)}
-                      style={{ outline: "none" }}
-                    >
-                      <Paper
-                        elevation={isFocused ? 3 : 1}
-                        sx={{
-                          p: "10px 14px",
-                          cursor: "default",
-                          border: "1px solid",
-                          borderColor: isFocused ? "error.main" : "divider",
-                          boxShadow: isFocused
-                            ? (theme) => `0 0 0 2px ${theme.palette.error.main}`
-                            : undefined,
-                          transition: "border-color 0.15s, box-shadow 0.15s",
-                        }}
-                      >
-                        <Chip
-                          label={formatTime(ev.date)}
-                          size="small"
-                          sx={{
-                            mb: 0.5,
-                            fontSize: 11,
-                            height: 20,
-                            bgcolor: "grey.100",
-                            color: "text.secondary",
-                            fontWeight: 500,
-                          }}
-                        />
-                        <Typography
-                          variant="body2"
-                          sx={{ fontWeight: 600, color: "text.primary" }}
-                        >
-                          {ev.title}
-                        </Typography>
-                        {ev.description && (
-                          <Typography
-                            variant="caption"
-                            sx={{
-                              color: "text.secondary",
-                              display: "block",
-                              mt: 0.5,
-                            }}
-                          >
-                            {ev.description}
-                          </Typography>
-                        )}
-                      </Paper>
-                    </div>
-                  </Box>
-                );
-              })}
-            </Box>
-          </Box>
+        {visibleGroups.map((group, gi) => (
+          <TimelineDayGroup
+            key={group[0]}
+            focused={focused}
+            group={group}
+            groupIndex={gi}
+            onItemFocus={handleItemFocus}
+            onKeyDown={handleKeyDown}
+            setItemRef={setItemRef}
+          />
         ))}
+      </Box>
+
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          pt: 2,
+          mt: 2,
+          borderTop: "1px solid",
+          borderColor: "divider",
+        }}
+      >
+        <Pagination
+          count={groups.length}
+          page={currentPage}
+          pageSize={DAYS_PER_PAGE}
+          onChange={handlePagination}
+          fetching={false}
+          aria-label="Timeline days pagination"
+        />
       </Box>
 
       <Typography
@@ -267,7 +230,7 @@ export default function Timeline() {
           mt: 2,
         }}
       >
-        ← → navigate between days · ↑ ↓ navigate within a day
+        ← → navigate between days and pages · ↑ ↓ navigate within a day
       </Typography>
     </Box>
   );

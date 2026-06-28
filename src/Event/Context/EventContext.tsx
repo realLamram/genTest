@@ -1,16 +1,10 @@
 import { createContext } from "react";
-
-export interface AppEvent {
-  id: string;
-  title: string;
-  date: string;
-  description?: string;
-}
+import { type Event } from "../../mockData";
 
 export interface EventContextValue {
-  events: AppEvent[];
-  addEvent: (event: Omit<AppEvent, "id">) => void;
-  updateEvent: (event: AppEvent) => void;
+  events: Event[];
+  addEvent: (event: Omit<Event, "id">) => void;
+  updateEvent: (event: Event) => void;
 }
 
 export const EventContext = createContext<EventContextValue>({
