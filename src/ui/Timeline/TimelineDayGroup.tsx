@@ -31,7 +31,7 @@ export default function TimelineDayGroup(
   const [day, items] = group;
 
   return (
-    <Box role="group" aria-label={formatDay(day)}>
+    <Box role="group" aria-label={formatDay(day)} sx={{ minWidth: 0 }}>
       <Box
         aria-hidden="true"
         sx={{
@@ -40,9 +40,14 @@ export default function TimelineDayGroup(
           justifyContent: "space-between",
           gap: 1,
           mb: 1,
+          minWidth: 0,
         }}
       >
-        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{ alignItems: "center", minWidth: 0 }}
+        >
           <CircleIcon sx={{ fontSize: 9, color: "primary.main" }} />
           <Typography
             variant="overline"
@@ -51,6 +56,8 @@ export default function TimelineDayGroup(
               fontWeight: 700,
               letterSpacing: 0,
               lineHeight: 1,
+              minWidth: 0,
+              overflowWrap: "anywhere",
               textTransform: "none",
             }}
           >
@@ -84,6 +91,7 @@ export default function TimelineDayGroup(
           display: "flex",
           flexDirection: "column",
           gap: 1,
+          minWidth: 0,
         }}
       >
         {items.map((event, itemIndex) => {
@@ -149,7 +157,7 @@ function TimelineEventItem(props: TimelineEventItemProps): ReactElement {
     <Box
       component="li"
       role="presentation"
-      sx={{ m: 0, p: 0, position: "relative" }}
+      sx={{ m: 0.42, minWidth: 0, p: 0, position: "relative" }}
     >
       <Box
         aria-hidden="true"
@@ -178,7 +186,7 @@ function TimelineEventItem(props: TimelineEventItemProps): ReactElement {
         onKeyDown={(keyboardEvent) =>
           onKeyDown(keyboardEvent, groupIndex, itemIndex)
         }
-        style={{ outline: "none" }}
+        style={{ minWidth: 0, outline: "none" }}
       >
         <Paper
           elevation={0}
@@ -191,24 +199,23 @@ function TimelineEventItem(props: TimelineEventItemProps): ReactElement {
             borderLeftColor: colors.main,
             borderRadius: 1,
             bgcolor: isFocused ? colors.softBg : "background.paper",
-            boxShadow: isFocused
-              ? `0 0 0 2px ${colors.border}`
-              : undefined,
-            transition:
-              "border-color 0.15s, box-shadow 0.15s, transform 0.15s",
+            boxShadow: isFocused ? `0 0 0 2px ${colors.border}` : undefined,
+            transition: "border-color 0.15s, box-shadow 0.15s, transform 0.15s",
+            minWidth: 0,
+            overflow: "hidden",
             "&:hover": {
               borderColor: colors.border,
               borderLeftColor: colors.main,
-              transform: "translateX(2px)",
             },
           }}
         >
           <Stack
-            direction="row"
+            direction={{ xs: "column", sm: "row" }}
             sx={{
-              alignItems: "flex-start",
+              alignItems: { xs: "stretch", sm: "flex-start" },
               justifyContent: "space-between",
               gap: 1,
+              minWidth: 0,
             }}
           >
             <Typography
@@ -225,7 +232,14 @@ function TimelineEventItem(props: TimelineEventItemProps): ReactElement {
             <Stack
               direction="row"
               spacing={0.75}
-              sx={{ flexShrink: 0, flexWrap: "wrap", justifyContent: "flex-end" }}
+              sx={{
+                flexShrink: 1,
+                flexWrap: "wrap",
+                justifyContent: { xs: "flex-start", sm: "flex-end" },
+                maxWidth: "100%",
+                minWidth: 0,
+                rowGap: 0.75,
+              }}
             >
               <Chip
                 label={event.category}

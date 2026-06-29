@@ -1,17 +1,16 @@
-import { useState, type SyntheticEvent } from "react";
 import {
-  TextField,
-  MenuItem,
-  Button,
-  Box,
-  Stack,
-  Typography,
   Alert,
+  Box,
+  Button,
+  Divider,
+  MenuItem,
+  Stack,
+  TextField,
 } from "@mui/material";
+import { useState, type SyntheticEvent } from "react";
 import { Categories, Statuses, type Event } from "../mockData";
 import { eventNew, useValidation } from "../validation";
 import { useEventContext } from "./Context";
-import { useNavigate } from "react-router-dom";
 
 interface NewEventFormProps {
   onClose: () => void;
@@ -22,7 +21,6 @@ type NewEventFormData = Omit<Event, "id">;
 export const NewEventForm: React.FC<NewEventFormProps> = ({ onClose }) => {
   const { addEvent } = useEventContext();
   const { validation } = useValidation();
-  const navigate = useNavigate();
 
   const [formData, setFormData] = useState<NewEventFormData>({
     title: "",
@@ -69,17 +67,16 @@ export const NewEventForm: React.FC<NewEventFormProps> = ({ onClose }) => {
     setTimeout(() => {
       setSuccess(null);
       onClose();
-      navigate("/");
     }, 2000);
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit} noValidate sx={{ p: 3 }}>
-      <Typography variant="h6" sx={{ mb: 2 }}>
-        Create New Event
-      </Typography>
+    <Box component="form" onSubmit={handleSubmit} noValidate>
+      <Stack spacing={2.5}>
+        <div role="status" aria-live="polite" aria-atomic="true">
+          {success && <Alert severity="success">{success}</Alert>}
+        </div>
 
-      <Stack spacing={2}>
         <TextField
           name="title"
           label="Title"
@@ -90,54 +87,74 @@ export const NewEventForm: React.FC<NewEventFormProps> = ({ onClose }) => {
           fullWidth
         />
 
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+            gap: 2,
+          }}
+        >
+          <TextField
+            name="date"
+            label="Date"
+            type="date"
+            value={formData.date}
+            onChange={handleChange}
+            slotProps={{ inputLabel: { shrink: true } }}
+            error={!!errors.date}
+            helperText={errors.date}
+            fullWidth
+          />
+
+          <TextField
+            name="category"
+            select
+            label="Category"
+            value={formData.category}
+            onChange={handleChange}
+            fullWidth
+          >
+            {Categories.map((c) => (
+              <MenuItem key={c} value={c}>
+                {c}
+              </MenuItem>
+            ))}
+          </TextField>
+
+          <TextField
+            name="status"
+            select
+            label="Status"
+            value={formData.status}
+            onChange={handleChange}
+            fullWidth
+          >
+            {Statuses.map((s) => (
+              <MenuItem key={s} value={s}>
+                {s}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Box>
+
         <TextField
-          name="date"
-          label="Date"
-          type="date"
-          value={formData.date}
+          name="description"
+          label="Description"
+          value={formData.description}
           onChange={handleChange}
-          slotProps={{ inputLabel: { shrink: true } }}
-          error={!!errors.date}
-          helperText={errors.date}
+          multiline
+          minRows={4}
           fullWidth
         />
 
-        <TextField
-          name="category"
-          select
-          label="Category"
-          value={formData.category}
-          onChange={handleChange}
-          fullWidth
+        <Divider />
+
+        <Stack
+          direction={{ xs: "column-reverse", sm: "row" }}
+          spacing={1.5}
+          sx={{ justifyContent: "flex-end" }}
         >
-          {Categories.map((c) => (
-            <MenuItem key={c} value={c}>
-              {c}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <TextField
-          name="status"
-          select
-          label="Status"
-          value={formData.status}
-          onChange={handleChange}
-          fullWidth
-        >
-          {Statuses.map((s) => (
-            <MenuItem key={s} value={s}>
-              {s}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <div role="status" aria-live="polite" aria-atomic="true">
-          {success && <Alert severity="success">{success}</Alert>}
-        </div>
-
-        <Stack direction="row" spacing={2} sx={{ justifyContent: "flex-end" }}>
-          <Button onClick={onClose} color="inherit">
+          <Button onClick={onClose} color="inherit" variant="outlined">
             Cancel
           </Button>
           <Button type="submit" variant="contained">

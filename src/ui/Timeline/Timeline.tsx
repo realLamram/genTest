@@ -156,19 +156,17 @@ export default function Timeline() {
   }
 
   return (
-    <Box sx={{ pb: 1 }}>
-      {/* Screen-reader live region, visually hidden and announced on focus change */}
+    <Box sx={{ minWidth: 0, overflowX: "hidden", pb: 1 }}>
       <Box
         aria-live="polite"
         aria-atomic="true"
         sx={{
           position: "absolute",
           width: 1,
-          height: 1,
           p: 0,
-          m: -1,
           overflow: "hidden",
-          clip: "rect(0,0,0,0)",
+          clip: "rect(0 0 0 0)",
+          clipPath: "inset(50%)",
           whiteSpace: "nowrap",
           border: 0,
         }}
@@ -185,7 +183,12 @@ export default function Timeline() {
       <Box
         role="tree"
         aria-label="Event timeline"
-        sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 2.5,
+          minWidth: 0,
+        }}
       >
         {visibleGroups.map((group, gi) => (
           <TimelineDayGroup
@@ -204,6 +207,8 @@ export default function Timeline() {
         sx={{
           display: "flex",
           justifyContent: "center",
+          minWidth: 0,
+          maxWidth: "100%",
           pt: 2,
           mt: 2,
           borderTop: "1px solid",
@@ -217,6 +222,11 @@ export default function Timeline() {
           onChange={handlePagination}
           fetching={false}
           aria-label="Timeline days pagination"
+          sx={{
+            "& .MuiPaginationItem-root": {
+              minWidth: 28,
+            },
+          }}
         />
       </Box>
 

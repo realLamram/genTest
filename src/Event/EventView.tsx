@@ -1,15 +1,11 @@
 import type { ReactElement } from "react";
 import { Box, Paper } from "@mui/material";
 import { EventTable } from "./Table";
-import { Button, Timeline } from "../ui";
-import { Resource, RouterAction } from "../App/utils";
+import { Timeline } from "../ui";
 
 export default function EventView(): ReactElement {
   return (
     <>
-      <Button url={`${Resource.EVENTS}/${RouterAction.NEW}`}>
-        Create Event
-      </Button>
       <Box
         sx={{
           display: "grid",
@@ -19,6 +15,8 @@ export default function EventView(): ReactElement {
           },
           gap: 3,
           alignItems: "start",
+          minWidth: 0,
+          overflowX: "clip",
         }}
       >
         <Box sx={{ minWidth: 0 }}>
@@ -27,12 +25,15 @@ export default function EventView(): ReactElement {
         <Paper
           elevation={1}
           sx={{
+            boxSizing: "border-box",
+            maxWidth: "100%",
             minWidth: 0,
             p: 2,
             position: { lg: "sticky" },
             top: { lg: 24 },
             maxHeight: { lg: "calc(100vh - 48px)" },
-            overflow: "auto",
+            overflowY: "auto",
+            overflowX: "hidden",
           }}
         >
           <Timeline />

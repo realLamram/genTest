@@ -1,8 +1,10 @@
+import AddIcon from "@mui/icons-material/Add";
 import { Card, CardContent, CardHeader, Stack } from "@mui/material";
 import { type ChangeEvent, type ReactElement, useMemo, useState } from "react";
-import { useBreakPoints } from "../../hooks";
+import { Resource, RouterAction } from "../../App/utils";
 import { type Event } from "../../mockData";
 import {
+  Button,
   ColumnSelector,
   Pagination,
   type SelectedColumnsProps,
@@ -20,7 +22,6 @@ export default function EventTable(): ReactElement {
   const { events: data } = useEventContext();
   const [selectedColumns, setSelectedColumns] =
     useState<SelectedColumnsProps>(null);
-  const { downSM } = useBreakPoints();
   const {
     filter,
     order,
@@ -35,7 +36,10 @@ export default function EventTable(): ReactElement {
   const fields = EventFields(selectedColumns);
   const headCellsForSelector = EventHeadCells();
   const headCells = EventHeadCells(selectedColumns);
-  const filteredData = useMemo(() => filterEvents(data, filter), [data, filter]);
+  const filteredData = useMemo(
+    () => filterEvents(data, filter),
+    [data, filter],
+  );
   const sortedData = useMemo(
     () => sortEvents(filteredData, order, orderBy),
     [filteredData, order, orderBy],
@@ -66,6 +70,48 @@ export default function EventTable(): ReactElement {
     updateUrlState({ filter: defaultFilter, page: 1 });
   };
 
+  const toolbar = (
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={{
+        alignItems: { xs: "stretch", sm: "center" },
+        justifyContent: "flex-end",
+        width: { xs: "100%", sm: "auto" },
+      }}
+    >
+      <Button
+        url={`/${Resource.EVENTS}/${RouterAction.NEW}`}
+        icon={<AddIcon />}
+        variant="contained"
+        size="small"
+      >
+        Create Event
+      </Button>
+      <Stack
+        direction="row"
+        spacing={1}
+        sx={{
+          alignItems: "center",
+          justifyContent: { xs: "flex-end", sm: "flex-start" },
+        }}
+      >
+        <Filters
+          filter={filter}
+          onChange={handleFilterChange}
+          onReset={handleResetFilter}
+        />
+        <ColumnSelector<Event>
+          headCells={headCellsForSelector}
+          selectedColumns={selectedColumns}
+          onChange={(columns) => {
+            setSelectedColumns(columns);
+          }}
+        />
+      </Stack>
+    </Stack>
+  );
+
   const $Table: ReactElement = (
     <TableProvider<Event>
       data={paginatedData}
@@ -82,29 +128,6 @@ export default function EventTable(): ReactElement {
       page={page}
       setPage={setPage}
     >
-      <Stack
-        direction={!downSM ? "row" : "column"}
-        sx={{
-          justifyContent: "space-between",
-          spacing: 1,
-          textAlign: "center",
-        }}
-      >
-        <Stack direction="row" sx={{ alignItems: "center" }} spacing={3}>
-          <Filters
-            filter={filter}
-            onChange={handleFilterChange}
-            onReset={handleResetFilter}
-          />
-          <ColumnSelector<Event>
-            headCells={headCellsForSelector}
-            selectedColumns={selectedColumns}
-            onChange={(columns) => {
-              setSelectedColumns(columns);
-            }}
-          />
-        </Stack>
-      </Stack>
       <Table />
       <Stack direction="row" sx={{ justifyContent: "center" }}>
         <Pagination
@@ -120,7 +143,23 @@ export default function EventTable(): ReactElement {
 
   return (
     <Card>
-      <CardHeader title="Events" />
+      <CardHeader
+        title="Events"
+        action={toolbar}
+        sx={{
+          alignItems: { xs: "stretch", sm: "center" },
+          gap: 2,
+          pb: 1,
+          "& .MuiCardHeader-content": {
+            minWidth: 0,
+          },
+          "& .MuiCardHeader-action": {
+            alignSelf: "center",
+            m: 0,
+            width: { xs: "100%", sm: "auto" },
+          },
+        }}
+      />
       <CardContent>{$Table}</CardContent>
     </Card>
   );

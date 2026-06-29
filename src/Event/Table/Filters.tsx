@@ -1,8 +1,9 @@
-import { Button, MenuItem, Popover, Stack, TextField } from "@mui/material";
-import { type ReactElement, useRef, useState } from "react";
+import FilterListIcon from "@mui/icons-material/FilterList";
+import { Badge, MenuItem, Popover, Stack, TextField } from "@mui/material";
+import { type MouseEvent, type ReactElement, useState } from "react";
 import { type Event } from "../../mockData";
-import { ToggleFilter } from "../../ui";
 import { type EventFilter, type EventFilterChangeHandler } from "./filterTypes";
+import { Button } from "../../ui";
 
 type FiltersProps = {
   filter: EventFilter;
@@ -10,25 +11,38 @@ type FiltersProps = {
   onReset: () => void;
 };
 
+const getActiveFilterCount = (filter: EventFilter): number => {
+  return Object.values(filter).filter(Boolean).length;
+};
+
 export default function Filters(props: FiltersProps): ReactElement {
   const { filter, onChange, onReset } = props;
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const buttonRef = useRef<HTMLSpanElement | null>(null);
   const open = Boolean(anchorEl);
-  const activeFilter = Object.fromEntries(
-    Object.entries(filter).filter(([, value]) => value),
-  );
+  const activeFilterCount = getActiveFilterCount(filter);
+
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
 
   return (
     <>
-      <span ref={buttonRef}>
-        <ToggleFilter
-          filter={activeFilter}
-          openDialog={open}
-          onClick={() => setAnchorEl(buttonRef.current)}
+      <Badge
+        badgeContent={activeFilterCount}
+        color="primary"
+        invisible={activeFilterCount === 0}
+      >
+        <Button
+          icon={<FilterListIcon />}
+          tooltip="Filters"
+          variant={activeFilterCount ? "contained" : "outlined"}
           size="small"
-        />
-      </span>
+          onClick={handleClick}
+          disabled={open}
+        >
+          Filters
+        </Button>
+      </Badge>
       <Popover
         open={open}
         anchorEl={anchorEl}

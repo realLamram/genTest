@@ -23,6 +23,7 @@ export default function TimelineHeader(
           flexDirection: { xs: "column", sm: "row" },
           gap: 1.5,
           mb: 2,
+          minWidth: 0,
         }}
       >
         <Box sx={{ minWidth: 0 }}>
@@ -34,12 +35,27 @@ export default function TimelineHeader(
           </Stack>
           <Typography
             variant="caption"
-            sx={{ color: "text.secondary", display: "block", mt: 0.5 }}
+            sx={{
+              color: "text.secondary",
+              display: "block",
+              mt: 0.5,
+              overflowWrap: "anywhere",
+            }}
           >
             {rangeLabel}
           </Typography>
         </Box>
-        <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{
+            flexWrap: "wrap",
+            justifyContent: { xs: "flex-start", sm: "flex-end" },
+            maxWidth: "100%",
+            minWidth: 0,
+            rowGap: 1,
+          }}
+        >
           <Chip label={`${daysCount} days`} size="small" variant="outlined" />
           <Chip
             label={`${eventsCount} events`}

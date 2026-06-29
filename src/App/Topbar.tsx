@@ -1,13 +1,16 @@
 import { AppBar, Toolbar, Typography } from "@mui/material";
 import type { ReactElement } from "react";
+import { Link } from "../ui";
 
 export default function TopBar(): ReactElement {
   return (
-    <AppBar position="static">
+    <AppBar position="sticky">
       <Toolbar variant="dense">
-        <Typography variant="h6" sx={{ flexGrow: 1 }}>
-          My Test App
-        </Typography>
+        <Link url="/" color="inherit" underline="none">
+          <Typography variant="h6" sx={{ flexGrow: 1 }}>
+            My Test App
+          </Typography>
+        </Link>
       </Toolbar>
     </AppBar>
   );

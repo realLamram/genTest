@@ -21,6 +21,7 @@ const generateMockData = (count: number): Event[] => {
       .toISOString(),
     category: faker.helpers.arrayElement(Categories),
     status: faker.helpers.arrayElement(Statuses),
+    description: faker.lorem.paragraphs(1),
   }));
 };
 
