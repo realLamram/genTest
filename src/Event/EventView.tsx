@@ -1,12 +1,15 @@
 import type { ReactElement } from "react";
 import { Box, Paper } from "@mui/material";
-import { EventProvider } from "./Context";
 import { EventTable } from "./Table";
-import { Timeline } from "../ui";
+import { Button, Timeline } from "../ui";
+import { Resource, RouterAction } from "../App/utils";
 
 export default function EventView(): ReactElement {
   return (
-    <EventProvider>
+    <>
+      <Button url={`${Resource.EVENTS}/${RouterAction.NEW}`}>
+        Create Event
+      </Button>
       <Box
         sx={{
           display: "grid",
@@ -35,6 +38,6 @@ export default function EventView(): ReactElement {
           <Timeline />
         </Paper>
       </Box>
-    </EventProvider>
+    </>
   );
 }

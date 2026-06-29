@@ -9,7 +9,7 @@ export type RouterAction = (typeof RouterAction)[keyof typeof RouterAction];
 
 export const Resource = {
   DASHBOARD: "dashboard",
-  EVENT: "event",
+  EVENTS: "events",
 } as const;
 
 export type Resource = (typeof Resource)[keyof typeof Resource];

@@ -7,8 +7,4 @@ export interface EventContextValue {
   updateEvent: (event: Event) => void;
 }
 
-export const EventContext = createContext<EventContextValue>({
-  events: [],
-  addEvent: () => {},
-  updateEvent: () => {},
-});
+export const EventContext = createContext<EventContextValue | null>(null);

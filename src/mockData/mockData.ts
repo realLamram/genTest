@@ -1,11 +1,14 @@
 import { faker } from "@faker-js/faker";
 
+export const Categories = ["Meeting", "Deadline", "Task"] as const;
+export const Statuses = ["Pending", "Completed", "Cancelled"] as const;
+
 export interface Event {
   id: string;
   title: string;
   date: string;
-  category: "Meeting" | "Deadline" | "Task";
-  status: "Pending" | "Completed" | "Cancelled";
+  category: (typeof Categories)[number];
+  status: (typeof Statuses)[number];
   description?: string;
 }
 
@@ -16,8 +19,8 @@ const generateMockData = (count: number): Event[] => {
     date: faker.date
       .between({ from: "2026-06-01", to: "2026-08-31" })
       .toISOString(),
-    category: faker.helpers.arrayElement(["Meeting", "Deadline", "Task"]),
-    status: faker.helpers.arrayElement(["Pending", "Completed", "Cancelled"]),
+    category: faker.helpers.arrayElement(Categories),
+    status: faker.helpers.arrayElement(Statuses),
   }));
 };
 

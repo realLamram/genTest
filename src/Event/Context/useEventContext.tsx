@@ -1,7 +1,12 @@
 import { useContext } from "react";
-import { EventContext, type EventContextValue } from "./EventContext";
+import { EventContext } from "./EventContext";
 
 export default function useEventContext() {
   const context = useContext(EventContext);
-  return context as EventContextValue;
+
+  if (!context) {
+    throw new Error("useEventContext must be used within EventProvider");
+  }
+
+  return context;
 }

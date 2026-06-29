@@ -1,5 +1,12 @@
 import type { ReactElement } from "react";
+import { NewEventForm } from "./NewEventForm";
 
 export default function NewEventView(): ReactElement {
-  return <div>NewEventView</div>;
+  return (
+    <NewEventForm
+      onClose={() => {
+        console.log("SFDSFSD");
+      }}
+    />
+  );
 }

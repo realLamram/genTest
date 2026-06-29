@@ -6,10 +6,10 @@ import { type Loader, type RouterChildren } from "../Router";
 export default function event(): RouterChildren[] {
   return [
     {
-      path: `${Resource.EVENT}/${RouterAction.NEW}`,
+      path: `${Resource.EVENTS}/${RouterAction.NEW}`,
       element: <NewEventView />,
       loader: async ({ params }: LoaderFunctionArgs): Promise<Loader> => ({
-        resource: Resource.EVENT,
+        resource: Resource.EVENTS,
         action: RouterAction.NEW,
         params,
       }),

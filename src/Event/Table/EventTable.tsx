@@ -31,7 +31,7 @@ const compareEventValues = (
   orderBy: keyof Event,
 ): number => {
   if (orderBy === "date") {
-    return new Date(first).getTime() - new Date(second).getTime();
+    return new Date(String(first)).getTime() - new Date(String(second)).getTime();
   }
 
   return String(first).localeCompare(String(second));
