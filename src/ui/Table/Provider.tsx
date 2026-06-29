@@ -19,8 +19,6 @@ export type TableProviderProps<T> = React.PropsWithChildren & {
   page?: number;
   setPage?: Dispatch<SetStateAction<number>>;
   count?: number;
-  filter?: any;
-  setFilter?: Dispatch<SetStateAction<Record<string, any> | null>>;
   noSorting?: boolean;
   noDataMessage?: string;
 };
@@ -41,8 +39,6 @@ export default function TableProvider<T>(
     setOrderBy,
     page,
     setPage,
-    filter,
-    setFilter,
     noSorting,
     noDataMessage,
   } = props;
@@ -63,8 +59,6 @@ export default function TableProvider<T>(
           orderBy,
           setOrderBy,
           count,
-          filter,
-          setFilter,
           noSorting,
           noDataMessage,
         } as TableContextType<T>

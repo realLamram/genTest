@@ -1,4 +1,4 @@
-import React, { type ReactElement, useEffect, useState } from "react";
+import React, { type ReactElement, useMemo, useState } from "react";
 import DataContext from "./DataContext";
 import { type Data } from "../Table/types";
 // import { Data, useData } from "./utils";
@@ -11,16 +11,21 @@ export type DataProviderProps<T> = React.PropsWithChildren & {
 export default function DataProvider<T extends Data>(
   props: DataProviderProps<T>,
 ): ReactElement {
-  const [data, setValue] = useState<T | null>(props.data);
+  const [dataPatch, setDataPatch] = useState<Partial<T> | null>(null);
+  const data = useMemo(
+    () => ({ ...props.data, ...dataPatch }) as T,
+    [dataPatch, props.data],
+  );
+
   const setData = (newData: T): void => {
-    !newData || Object.keys(newData).length === 0
-      ? setValue({} as T)
-      : setValue({ ...data, ...newData });
+    if (!newData || Object.keys(newData).length === 0) {
+      setDataPatch({} as Partial<T>);
+      return;
+    }
+
+    setDataPatch((currentData) => ({ ...currentData, ...newData }));
   };
 
-  useEffect(() => {
-    setValue(props.data);
-  }, [props.data]);
   return (
     <DataContext.Provider value={{ data, setData }}>
       {props.children}

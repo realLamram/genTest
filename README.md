@@ -1,75 +1,108 @@
-# React + TypeScript + Vite
+# genTestApp
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript event dashboard built with Vite and Material UI. The app displays mock events in a filterable/sortable table and a paginated timeline, with a form for creating new events.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Event dashboard with table and timeline side by side on large screens
+- URL-backed table state for page, sorting, and filters
+- Filter controls for date range, title, category, and status
+- Column selector for the event table
+- Timeline grouped by day with keyboard navigation and day pagination
+- Category-colored timeline cards for meetings, deadlines, and tasks
+- New event form with Zod validation
+- Shared event state through `EventProvider`
+- Mock event data generated with Faker
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19
+- TypeScript
+- Vite
+- Material UI
+- React Router
+- Zod
+- Faker
+- ESLint
 
-## Expanding the ESLint configuration
+## Getting Started
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Install dependencies:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Run the development server:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm run dev
 ```
+
+Build for production:
+
+```bash
+npm run build
+```
+
+Run lint:
+
+```bash
+npm run lint
+```
+
+Preview the production build:
+
+```bash
+npm run preview
+```
+
+## Project Structure
+
+```text
+src/
+  App/             App shell, layout, topbar, router setup
+  Dashboard/       Dashboard page that renders the event view
+  Event/           Event feature: context, table, timeline page, new-event form
+  hooks/           Shared app hooks
+  mockData/        Event model, categories, statuses, generated mock events
+  ui/              Reusable UI components: table, timeline, buttons, navigation
+  validation/      Validation provider, Zod schemas, validation hook
+```
+
+## Event Feature
+
+The main event experience lives in `src/Event`.
+
+- `EventView.tsx` lays out the event table and timeline.
+- `NewEventForm.tsx` validates and adds new events.
+- `Context/` stores event state and exposes `useEventContext`.
+- `Table/` contains table-specific filtering, sorting, URL state, fields, and filters.
+
+## Table
+
+The event table uses reusable components from `src/ui/Table` and feature-specific helpers from `src/Event/Table`.
+
+- `urlState.ts` reads and writes table state to URL query parameters.
+- `data.ts` filters, sorts, and paginates events.
+- `filterTypes.ts` stores shared filter types and defaults.
+- `Fields.tsx` defines table columns and cell configuration.
+- `Filters.tsx` renders the filter popover.
+
+## Timeline
+
+The timeline lives in `src/ui/Timeline` and is reusable UI powered by event context.
+
+- Events are grouped by day.
+- Timeline pages show a fixed number of day groups.
+- Arrow keys navigate between events, days, and pages.
+- Event cards are colored by category.
+
+## Routes
+
+- `/` renders the dashboard with the event table and timeline.
+- `/events/new` renders the new event form.
+
+## Notes
+
+Event data is stored in React state and seeded from generated mock data on app load. It is not persisted to a backend or local storage.

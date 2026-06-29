@@ -2,27 +2,7 @@ import { Button, MenuItem, Popover, Stack, TextField } from "@mui/material";
 import { type ReactElement, useRef, useState } from "react";
 import { type Event } from "../../mockData";
 import { ToggleFilter } from "../../ui";
-
-export type EventFilter = {
-  dateFrom: string | null;
-  dateTo: string | null;
-  title: string | null;
-  category: Event["category"] | null;
-  status: Event["status"] | null;
-};
-
-export const defaultFilter: EventFilter = {
-  dateFrom: null,
-  dateTo: null,
-  title: null,
-  category: null,
-  status: null,
-};
-
-export type EventFilterChangeHandler = <TKey extends keyof EventFilter>(
-  key: TKey,
-  value: EventFilter[TKey] | "",
-) => void;
+import { type EventFilter, type EventFilterChangeHandler } from "./filterTypes";
 
 type FiltersProps = {
   filter: EventFilter;
