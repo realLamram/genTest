@@ -14,6 +14,7 @@ import {
 import { useEventContext } from "../Context";
 import { EventFields, EventHeadCells } from "./Fields";
 import Filters from "./Filters";
+import RowActions from "./RowActions";
 import { filterEvents, paginateEvents, sortEvents } from "./data";
 import { defaultFilter, type EventFilter } from "./filterTypes";
 import { useEventTableUrlState } from "./urlState";
@@ -86,7 +87,7 @@ export default function EventTable(): ReactElement {
         variant="contained"
         size="small"
       >
-        Create Event
+        Add Event
       </Button>
       <Stack
         direction="row"
@@ -116,9 +117,12 @@ export default function EventTable(): ReactElement {
     <TableProvider<Event>
       data={paginatedData}
       fetching={false}
+      error={false}
+      errorMessage="Unable to load events"
       headCells={headCells}
       fields={fields}
       noDataMessage="No Events Found"
+      actions={<RowActions<Event> />}
       orderBy={orderBy}
       order={order}
       setOrder={setOrder}

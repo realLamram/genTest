@@ -20,6 +20,8 @@ React + TypeScript event dashboard built with Vite and Material UI. The app disp
   application-specific ones (see the `ui/` folder).
 - **Accessibility** — keyboard navigation and screen reader support
   implemented across all three components.
+- **Event form scope** — the event form supports both adding and editing events,
+  backed by `addEvent` and `updateEvent` in `EventProvider`.
 
 ## Features
 
@@ -29,7 +31,7 @@ React + TypeScript event dashboard built with Vite and Material UI. The app disp
 - Column selector for the event table
 - Timeline grouped by day with keyboard navigation and day pagination
 - Category-colored timeline cards for meetings, deadlines, and tasks
-- New event form with Zod validation
+- Add/edit event form with Zod validation
 - Shared event state through `EventProvider`
 - Mock event data generated with Faker
 
@@ -94,7 +96,7 @@ src/
 The main event experience lives in `src/Event`.
 
 - `EventView.tsx` lays out the event table and timeline.
-- `NewEventForm.tsx` validates and adds new events.
+- `NewEditEventForm.tsx` validates and adds or edits events.
 - `Context/` stores event state and exposes `useEventContext`.
 - `Table/` contains table-specific filtering, sorting, URL state, fields, and filters.
 
@@ -106,6 +108,8 @@ The event table uses reusable components from `src/ui/Table` and feature-specifi
 - `data.ts` filters, sorts, and paginates events.
 - `filterTypes.ts` stores shared filter types and defaults.
 - `Fields.tsx` defines table columns and cell configuration.
+- `Field.cell` is the column accessor: it points to the row property rendered in
+  each cell.
 - `Filters.tsx` renders the filter popover.
 
 ## Timeline
@@ -121,6 +125,7 @@ The timeline lives in `src/ui/Timeline` and is reusable UI powered by event cont
 
 - `/` renders the dashboard with the event table and timeline.
 - `/events/new` renders the new event form.
+- `/events/:id/edit` renders the edit event form.
 
 ## Notes
 

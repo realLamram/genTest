@@ -7,6 +7,8 @@ export type TableContextType<T> = {
   data: T[];
   page: number;
   fetching: boolean;
+  error?: boolean;
+  errorMessage?: string;
   setPage: Dispatch<SetStateAction<number>>;
   count: number;
   setData: (data: Partial<T>) => void;

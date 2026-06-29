@@ -1,3 +1,3 @@
 export { default as EventView } from "./EventView";
-export { default as NewEventView } from "./NewEventView";
+export { default as NewEditEventView } from "./NewEditEventView";
 export * from "./Context";

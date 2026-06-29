@@ -1,6 +1,9 @@
 import CircleIcon from "@mui/icons-material/Circle";
-import { Box, Chip, Paper, Stack, Typography } from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
+import { Box, Chip, IconButton, Paper, Stack, Tooltip, Typography } from "@mui/material";
 import { type KeyboardEvent, type ReactElement } from "react";
+import { Link } from "react-router-dom";
+import { Resource, RouterAction } from "../../App/utils";
 import { type Event } from "../../mockData";
 import { CATEGORY_COLORS } from "./constants";
 import { type TimelineFocus, type TimelineGroup } from "./types";
@@ -241,6 +244,24 @@ function TimelineEventItem(props: TimelineEventItemProps): ReactElement {
                 rowGap: 0.75,
               }}
             >
+              <Tooltip title="Edit event" placement="top">
+                <IconButton
+                  aria-label={`Edit ${event.title}`}
+                  component={Link}
+                  size="small"
+                  to={`/${Resource.EVENTS}/${event.id}/${RouterAction.EDIT}`}
+                  onKeyDown={(keyboardEvent) => {
+                    keyboardEvent.stopPropagation();
+                  }}
+                  sx={{
+                    width: 24,
+                    height: 24,
+                    color: "text.secondary",
+                  }}
+                >
+                  <EditIcon sx={{ fontSize: 16 }} />
+                </IconButton>
+              </Tooltip>
               <Chip
                 label={event.category}
                 size="small"

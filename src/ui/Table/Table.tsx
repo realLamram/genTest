@@ -33,6 +33,8 @@ export default function Table<T extends WithId>(
 
   const {
     fetching,
+    error,
+    errorMessage,
     actions,
     data = [],
     fields = [],
@@ -45,7 +47,23 @@ export default function Table<T extends WithId>(
         <MuiTable {...other}>
           <TableHead<T> />
           <TableBody>
-            {fetching ? (
+            {error ? (
+              <TableRow hover>
+                <MuiTableCell
+                  width={"100%"}
+                  colSpan={fields.length + (actions ? 1 : 0)}
+                >
+                  <Typography
+                    role="alert"
+                    variant="subtitle1"
+                    sx={{ p: 1 }}
+                    color="error"
+                  >
+                    {errorMessage ?? "Unable to load records"}
+                  </Typography>
+                </MuiTableCell>
+              </TableRow>
+            ) : fetching ? (
               Array.from({ length: 10 }).map((_, idx) => (
                 <TableRow key={idx}>
                   {fields.map((field: Field<T>, idx: number) => (

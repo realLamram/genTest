@@ -9,6 +9,8 @@ import { type Fields, type HeadCell, type Order } from "./types";
 export type TableProviderProps<T> = React.PropsWithChildren & {
   data: T[] | null | undefined;
   fetching: boolean;
+  error?: boolean;
+  errorMessage?: string;
   headCells: HeadCell<T>[];
   fields: Fields<T>;
   actions?: React.ReactNode;
@@ -29,6 +31,8 @@ export default function TableProvider<T>(
   const {
     data,
     fetching,
+    error,
+    errorMessage,
     headCells,
     fields,
     actions,
@@ -49,6 +53,8 @@ export default function TableProvider<T>(
         {
           data: data ?? [],
           fetching,
+          error,
+          errorMessage,
           headCells,
           fields,
           actions,
