@@ -2,6 +2,25 @@
 
 React + TypeScript event dashboard built with Vite and Material UI. The app displays mock events in a filterable/sortable table and a paginated timeline, with a form for creating new events.
 
+## Author Notes
+
+- **DataGrid** — built on top of my previously created components.
+- **Data router** — I added a data routing layer to demonstrate
+  how I typically structure data flow in larger applications.
+- **Generic types** — used throughout the codebase to keep components
+  reusable and type-safe without unnecessary duplication.
+- **Responsiveness** — the application is fully responsive and works
+  well on mobile devices.
+- **Localization** — the app is prepared for i18n and react-intl and can be easily
+  extended with additional languages and national formats.
+- **Global state** — managed via React Context API, keeping the solution
+  lightweight without introducing an external state management library.
+- **Validation** — form validation is handled by [Zod](https://zod.dev).
+- **Component structure** — reusable UI components are separated from
+  application-specific ones (see the `ui/` folder).
+- **Accessibility** — keyboard navigation and screen reader support
+  implemented across all three components.
+
 ## Features
 
 - Event dashboard with table and timeline side by side on large screens

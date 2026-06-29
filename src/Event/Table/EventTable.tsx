@@ -119,7 +119,6 @@ export default function EventTable(): ReactElement {
       headCells={headCells}
       fields={fields}
       noDataMessage="No Events Found"
-      // actions={<RowActions<ProductAdoption> />}
       orderBy={orderBy}
       order={order}
       setOrder={setOrder}
