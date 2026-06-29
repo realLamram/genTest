@@ -7,7 +7,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import React, { type ReactElement, useEffect, useState } from "react";
+import React, { type ReactElement, useMemo, useState } from "react";
 import { useBreakPoints } from "../../hooks";
 
 import { Button } from "../Button";
@@ -27,12 +27,8 @@ export default function ColumnSelector<T>(
   const { headCells, selectedColumns = {}, onChange } = props;
   const { downMD } = useBreakPoints();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [columnsVisibility, setColumnsVisibility] = useState<
-    Record<keyof T, ColumnSelectorConfig>
-  >({} as Record<keyof T, ColumnSelectorConfig>);
-
-  useEffect(() => {
-    const initialState = headCells.reduce(
+  const columnsVisibility = useMemo(() => {
+    return headCells.reduce(
       (acc, cell) => {
         const key = cell.id as keyof T;
         const visibility =
@@ -46,8 +42,6 @@ export default function ColumnSelector<T>(
       },
       {} as Record<keyof T, ColumnSelectorConfig>,
     );
-
-    setColumnsVisibility(initialState);
   }, [headCells, selectedColumns]);
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -66,7 +60,6 @@ export default function ColumnSelector<T>(
         visibility: !columnsVisibility[column]?.visibility,
       },
     };
-    setColumnsVisibility(newState);
     onChange(newState as unknown as SelectedColumnsProps);
   };
 
@@ -78,7 +71,6 @@ export default function ColumnSelector<T>(
         label,
       },
     };
-    setColumnsVisibility(newState);
     onChange(newState as unknown as SelectedColumnsProps);
   };
 
@@ -99,6 +91,9 @@ export default function ColumnSelector<T>(
   return (
     <div>
       <Button
+        aria-controls={id}
+        aria-expanded={open}
+        aria-haspopup="dialog"
         icon={<ViewColumnIcon />}
         tooltip={"Select Columns"}
         variant="text"
@@ -142,6 +137,11 @@ export default function ColumnSelector<T>(
                     <Checkbox
                       checked={columnsVisibility[key]?.visibility ?? true}
                       onChange={() => handleToggle(key)}
+                      slotProps={{
+                        input: {
+                          "aria-label": `Show ${column.label} column`,
+                        },
+                      }}
                     />
                   }
                   label=""

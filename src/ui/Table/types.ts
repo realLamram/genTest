@@ -49,7 +49,6 @@ export type Field<T> = {
   endAdornment?: { child?: keyof T; cell?: string; symbol?: string };
   sx?: SxProps;
   fn?: (text?: string | null, args?: unknown) => string | undefined | null;
-  // actions?: ReactElement;
 };
 export type Fields<T> = Field<T>[];
 

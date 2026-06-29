@@ -3,7 +3,6 @@ import {
   type BadgeProps,
   Box,
   IconButton,
-  Link,
   Button as MuiButton,
   type ButtonProps as MuiButtonProps,
   Tooltip,
@@ -51,11 +50,27 @@ export default function Button(props: ButtonProps): ReactElement {
   const content = props.children;
 
   const handleClick = dialogTitle ? () => setOpen(!open) : onClick;
+  const navigationProps =
+    url && props.disabled !== true
+      ? {
+          component: RouterLink,
+          to: url,
+        }
+      : {};
+  const accessibleLabel =
+    buttonProps["aria-label"] ??
+    (typeof tooltip === "string" ? tooltip : undefined) ??
+    (typeof content === "string" ? content : undefined);
 
   let children = (
     <>
       {iconButton ? (
-        <IconButton onClick={handleClick} {...buttonProps}>
+        <IconButton
+          aria-label={accessibleLabel}
+          onClick={handleClick}
+          {...navigationProps}
+          {...buttonProps}
+        >
           {icon || content}
         </IconButton>
       ) : (
@@ -64,7 +79,9 @@ export default function Button(props: ButtonProps): ReactElement {
           loading={loading}
           variant="outlined"
           onClick={handleClick}
-          // startIcon={!downLG && icon}
+          aria-label={downMD && icon ? accessibleLabel : undefined}
+          startIcon={downMD ? undefined : icon}
+          {...navigationProps}
           {...buttonProps}
         >
           {downMD && icon ? (
@@ -79,13 +96,6 @@ export default function Button(props: ButtonProps): ReactElement {
     </>
   );
 
-  if (url && props.disabled !== true) {
-    children = (
-      <Link component={RouterLink} to={url}>
-        {children}
-      </Link>
-    );
-  }
   if (tooltip || (downMD && icon) || iconButton) {
     children = (
       <Tooltip title={tooltip ?? content} enterDelay={1000}>

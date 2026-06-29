@@ -128,7 +128,7 @@ export default function EventTable(): ReactElement {
       page={page}
       setPage={setPage}
     >
-      <Table />
+      <Table aria-label="Events table" />
       <Stack direction="row" sx={{ justifyContent: "center" }}>
         <Pagination
           count={filteredData.length}

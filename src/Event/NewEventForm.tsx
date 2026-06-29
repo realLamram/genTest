@@ -60,8 +60,6 @@ export const NewEventForm: React.FC<NewEventFormProps> = ({ onClose }) => {
       return;
     }
 
-    // Success flow
-    console.log("Form Data ", formData);
     addEvent(formData);
     setSuccess("Event added successfully!");
     setTimeout(() => {

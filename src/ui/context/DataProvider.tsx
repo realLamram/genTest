@@ -1,8 +1,6 @@
 import React, { type ReactElement, useMemo, useState } from "react";
 import DataContext from "./DataContext";
 import { type Data } from "../Table/types";
-// import { Data, useData } from "./utils";
-// import { ComponentParams } from "../Component";
 
 export type DataProviderProps<T> = React.PropsWithChildren & {
   data: T;

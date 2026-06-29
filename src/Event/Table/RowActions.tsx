@@ -12,12 +12,17 @@ export default function RowActions<T>(): ReactElement {
   return (
     <Stack direction="row">
       <Tooltip title="Edit" placement="top">
-        <IconButton size="small" component={Link} to="">
+        <IconButton aria-label="Edit event" size="small" component={Link} to="">
           <EditIcon fontSize="small" />
         </IconButton>
       </Tooltip>
       <Tooltip title="Detail" placement="top">
-        <IconButton size="small" component={Link} to={`${data ?? ""}`}>
+        <IconButton
+          aria-label="View event detail"
+          size="small"
+          component={Link}
+          to={`${data ?? ""}`}
+        >
           <KeyboardDoubleArrowRightIcon fontSize="small" />
         </IconButton>
       </Tooltip>

@@ -20,6 +20,7 @@ export default function Filters(props: FiltersProps): ReactElement {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const open = Boolean(anchorEl);
   const activeFilterCount = getActiveFilterCount(filter);
+  const popoverId = open ? "event-filters-popover" : undefined;
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
@@ -33,6 +34,9 @@ export default function Filters(props: FiltersProps): ReactElement {
         invisible={activeFilterCount === 0}
       >
         <Button
+          aria-controls={popoverId}
+          aria-expanded={open}
+          aria-haspopup="dialog"
           icon={<FilterListIcon />}
           tooltip="Filters"
           variant={activeFilterCount ? "contained" : "outlined"}
@@ -44,6 +48,7 @@ export default function Filters(props: FiltersProps): ReactElement {
         </Button>
       </Badge>
       <Popover
+        id="event-filters-popover"
         open={open}
         anchorEl={anchorEl}
         onClose={() => setAnchorEl(null)}

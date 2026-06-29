@@ -118,9 +118,7 @@ export default function TableCell<T extends Record<string, unknown>>(
     }
   };
 
-  const Link_ = (props: { row: T }): ReactElement => {
-    const { row } = props;
-
+  const getLinkedCell = (row: T): ReactElement => {
     let linkBase: string | undefined = undefined;
 
     if (Array.isArray(field.link?.base)) {
@@ -158,7 +156,7 @@ export default function TableCell<T extends Record<string, unknown>>(
     }
   };
 
-  const cell = "link" in field ? <Link_ row={row} /> : getCell(field, row);
+  const cell = "link" in field ? getLinkedCell(row) : getCell(field, row);
 
   return (
     <MuiTableCell
